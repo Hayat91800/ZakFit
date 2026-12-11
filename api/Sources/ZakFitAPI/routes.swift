@@ -31,5 +31,7 @@ func routes(_ app: Application) throws {
 
     try app.register(collection: RappelsController())
 
+    try app.register(collection: StatistiquesController())
+
     // ——————
 }
