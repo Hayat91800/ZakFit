@@ -7,7 +7,6 @@ struct ObjectifService: ObjectifServiceProtocol {
         self.api = api
     }
 
-    /// L'API renvoie les objectifs du plus ancien au plus récent : le dernier est l'objectif courant.
     func recupererObjectifs() async throws -> [Objectif] {
         try await api.requete("GET", "/objectifs")
     }

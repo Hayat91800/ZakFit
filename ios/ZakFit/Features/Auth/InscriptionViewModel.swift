@@ -2,14 +2,12 @@ import Foundation
 
 @Observable
 final class InscriptionViewModel {
-    // Saisie
     var nom = ""
     var prenom = ""
     var email = ""
     var motDePasse = ""
     var confirmation = ""
 
-    // État
     var enCours = false
     var erreurNom: String?
     var erreurPrenom: String?
@@ -54,7 +52,6 @@ final class InscriptionViewModel {
                 motDePasse: motDePasse
             )
         } catch AuthError.emailDejaUtilise {
-            // Cette erreur concerne un champ précis : on l'affiche sous l'email.
             erreurEmail = "Cette adresse email est déjà utilisée."
         } catch {
             messageErreur = error.localizedDescription

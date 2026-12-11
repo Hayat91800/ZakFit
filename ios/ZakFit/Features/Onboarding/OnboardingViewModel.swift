@@ -176,7 +176,7 @@ final class OnboardingViewModel {
             let objectifEnregistre = try await objectifService.enregistrer(objectif)
             session.utilisateur = profilEnregistre
             objectifStore.ajouter(objectifEnregistre)
-            session.onboardingTermine = true      // RootView bascule sur l'application
+            session.onboardingTermine = true
         } catch {
             messageErreur = error.localizedDescription
         }

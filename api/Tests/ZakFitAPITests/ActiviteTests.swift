@@ -59,7 +59,6 @@ final class ActiviteTests: XCTestCase {
 
             try await envoyer(app, .GET, "notifications", token: compte.token) { res in
                 let notifications = try res.content.decode([NotificationResponseDTO].self)
-                // Message de bienvenue + message d'encouragement
                 XCTAssertEqual(notifications.count, 2)
                 let encouragement = notifications.first { $0.type == .messageEncouragement }
                 XCTAssertNotNil(encouragement)

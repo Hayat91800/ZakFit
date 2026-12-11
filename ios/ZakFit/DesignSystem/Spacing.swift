@@ -1,7 +1,3 @@
-//
-//  Spacing.swift
-//  ZakFit
-//
 
 import SwiftUI
 
@@ -26,8 +22,6 @@ enum AppRadius {
     static let xl: CGFloat   = 28
     static let full: CGFloat = 999  
 }
-
-// Carte et un bouton
 
 #Preview("Espacements et arrondis") {
     VStack(alignment: .leading, spacing: AppSpacing.s12) {

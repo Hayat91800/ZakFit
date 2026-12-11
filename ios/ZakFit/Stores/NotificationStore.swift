@@ -1,6 +1,5 @@
 import SwiftUI
 
-// Notifications de l'utilisateur + bannière affichée en haut de l'écran quand une arrive.
 @Observable
 final class NotificationStore {
     var notifications: [AppNotification] = []
@@ -18,7 +17,6 @@ final class NotificationStore {
         guard notifications.isEmpty else { return }
         notifications = (try? await service.recuperer()) ?? []
 
-        // Simule l'arrivée d'une notification : la première non lue s'affiche en bannière.
         if let premiere = notifications.first(where: { !$0.estLue }) {
             Task { await afficherBanniere(premiere) }
         }
@@ -34,7 +32,6 @@ final class NotificationStore {
         banniere = nil
     }
 
-    //Marque une notification comme lue 
     func marquerCommeLue(_ notification: AppNotification) async {
         guard let index = notifications.firstIndex(where: { $0.id == notification.id }),
               !notifications[index].estLue else { return }

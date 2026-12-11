@@ -51,7 +51,6 @@ struct FiltresActivitesSheet: View {
                     dismiss()
                 }
                 AppButton(titre: "Réinitialiser", style: .secondary) {
-                    // Le tri choisi dans la liste est conservé.
                     brouillon = FiltreActivites(tri: filtre.tri)
                 }
             }

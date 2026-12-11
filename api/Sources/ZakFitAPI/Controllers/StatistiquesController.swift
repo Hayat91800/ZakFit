@@ -37,16 +37,13 @@ struct StatistiquesController: RouteCollection {
         let lendemain = calendrier.date(byAdding: .day, value: 1, to: debut) ?? debut
 
         let lignes = try await sql(req).raw("""
-            SELECT
-                type_repas AS type,
-                CAST(SUM(calories_totales) AS SIGNED) AS calories,
-                SUM(proteines_totales) AS proteines,
-                SUM(glucides_totaux) AS glucides,
-                SUM(lipides_totaux) AS lipides
+            SELECT type_repas AS type, CAST(SUM(calories_totales) AS SIGNED) AS calories,
+            SUM(proteines_totales) AS proteines, SUM(glucides_totaux) AS glucides,
+            SUM(lipides_totaux) AS lipides
             FROM repas
             WHERE id_utilisateur = \(bind: payload.id)
-              AND date_repas >= \(bind: debut)
-              AND date_repas < \(bind: lendemain)
+            AND date_repas >= \(bind: debut)
+            AND date_repas < \(bind: lendemain)
             GROUP BY type_repas
             ORDER BY type_repas
             """).all(decoding: BilanRepasTypeDTO.self)
@@ -67,17 +64,15 @@ struct StatistiquesController: RouteCollection {
         let (debut, finExclue) = periode(debut: params.debut, fin: params.fin)
 
         let lignes = try await sql(req).raw("""
-            SELECT
-                t.nom_type_activite AS type,
-                COUNT(*) AS seances,
-                CAST(SUM(a.duree_minutes) AS SIGNED) AS minutes,
-                CAST(SUM(a.calories_brulees) AS SIGNED) AS calories
-            FROM activite a
-            INNER JOIN type_activite t ON t.id_type_activite = a.id_type_activite
-            WHERE a.id_utilisateur = \(bind: payload.id)
-              AND a.date_activite >= \(bind: debut)
-              AND a.date_activite < \(bind: finExclue)
-            GROUP BY t.nom_type_activite
+            SELECT type_activite.nom_type_activite AS type, COUNT(*) AS seances,
+            CAST(SUM(activite.duree_minutes) AS SIGNED) AS minutes,
+            CAST(SUM(activite.calories_brulees) AS SIGNED) AS calories
+            FROM activite, type_activite
+            WHERE activite.id_type_activite = type_activite.id_type_activite
+            AND activite.id_utilisateur = \(bind: payload.id)
+            AND activite.date_activite >= \(bind: debut)
+            AND activite.date_activite < \(bind: finExclue)
+            GROUP BY type_activite.nom_type_activite
             ORDER BY minutes DESC
             """).all(decoding: BilanActiviteTypeDTO.self)
 
@@ -97,17 +92,15 @@ struct StatistiquesController: RouteCollection {
         let (debut, finExclue) = periode(debut: params.debut, fin: params.fin)
 
         return try await sql(req).raw("""
-            SELECT
-                al.nom_aliment AS nom,
-                COUNT(*) AS nombreRepas,
-                SUM(l.quantite_grammes) AS quantiteGrammes
-            FROM ligne_repas l
-            INNER JOIN repas r ON r.id_repas = l.id_repas
-            INNER JOIN aliment al ON al.id_aliment = l.id_aliment
-            WHERE r.id_utilisateur = \(bind: payload.id)
-              AND r.date_repas >= \(bind: debut)
-              AND r.date_repas < \(bind: finExclue)
-            GROUP BY al.id_aliment, al.nom_aliment
+            SELECT aliment.nom_aliment AS nom, COUNT(*) AS nombreRepas,
+            SUM(ligne_repas.quantite_grammes) AS quantiteGrammes
+            FROM ligne_repas, repas, aliment
+            WHERE ligne_repas.id_repas = repas.id_repas
+            AND ligne_repas.id_aliment = aliment.id_aliment
+            AND repas.id_utilisateur = \(bind: payload.id)
+            AND repas.date_repas >= \(bind: debut)
+            AND repas.date_repas < \(bind: finExclue)
+            GROUP BY aliment.id_aliment, aliment.nom_aliment
             ORDER BY quantiteGrammes DESC
             LIMIT 5
             """).all(decoding: AlimentFrequentDTO.self)

@@ -82,7 +82,6 @@ final class SecurityTests: XCTestCase {
             let compte = try await inscrire(app)
             try await envoyer(app, .DELETE, "profil", token: compte.token) { _ in }
 
-            // Le jeton est encore valide mais le compte n'existe plus.
             try await envoyer(app, .GET, "profil", token: compte.token) { res in
                 XCTAssertEqual(res.status, .notFound)
             }

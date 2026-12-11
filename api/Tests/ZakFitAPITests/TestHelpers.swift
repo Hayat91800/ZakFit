@@ -6,9 +6,6 @@ import XCTVapor
 let secretDeTest = "secret-de-test"
 let motDePasseValide = "Zakfit2026!"
 
-// Comme dans le cours : en mode .testing, configure utilise une base SQLite en mémoire.
-// Chaque test crée donc sa propre application, avec une base neuve et vide,
-// qui disparaît quand l'application est fermée : aucun nettoyage à faire.
 func withApp(_ test: (Application) async throws -> Void) async throws {
     setenv("JWT_SECRET", secretDeTest, 1)
     setenv("RATE_LIMIT", "100000", 1)

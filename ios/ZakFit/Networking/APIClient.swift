@@ -1,7 +1,5 @@
 import Foundation
 
-// construit chaque requête HTTP (méthode, URL, JSON), ajoute le token dans l'en-tête Authorization, envoie, lit la réponse, convertit les dates ISO 8601 et traduit les codes d'erreur.
-
 struct APIClient {
     static let shared = APIClient()
 

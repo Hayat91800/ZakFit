@@ -5,7 +5,6 @@ struct NotificationsController: RouteCollection {
     func boot(routes: any RoutesBuilder) throws {
         let notifications = routes.grouped("notifications").grouped(JWTMiddleware())
         notifications.get(use: index)
-        // Marquer une notification comme lue
         notifications.patch(":notificationID", use: update)
     }
 

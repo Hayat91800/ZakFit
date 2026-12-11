@@ -584,34 +584,24 @@ WHERE id_utilisateur = 1
 ORDER BY date_repas DESC
 LIMIT 5;
 
-SELECT type_repas,
-       SUM(calories_totales) AS calories,
-       SUM(proteines_totales) AS proteines,
-       SUM(glucides_totaux) AS glucides,
-       SUM(lipides_totaux) AS lipides
+SELECT type_repas, SUM(calories_totales) AS calories, SUM(proteines_totales) AS proteines, SUM(glucides_totaux) AS glucides, SUM(lipides_totaux) AS lipides
 FROM repas
 WHERE id_utilisateur = 1
-  AND date_repas = (SELECT MAX(date_repas) FROM repas WHERE id_utilisateur = 1)
+AND date_repas = (SELECT MAX(date_repas) FROM repas WHERE id_utilisateur = 1)
 GROUP BY type_repas;
 
-SELECT t.nom_type_activite AS type,
-       COUNT(*) AS seances,
-       SUM(a.duree_minutes) AS minutes,
-       SUM(a.calories_brulees) AS calories
-FROM activite a
-INNER JOIN type_activite t ON a.id_type_activite = t.id_type_activite
-WHERE a.id_utilisateur = 1
-GROUP BY t.nom_type_activite
+SELECT type_activite.nom_type_activite AS type, COUNT(*) AS seances, SUM(activite.duree_minutes) AS minutes, SUM(activite.calories_brulees) AS calories
+FROM activite, type_activite
+WHERE activite.id_type_activite = type_activite.id_type_activite
+AND activite.id_utilisateur = 1
+GROUP BY type_activite.nom_type_activite
 ORDER BY minutes DESC;
 
-SELECT al.nom_aliment AS nom,
-       COUNT(*) AS nombre_repas,
-       SUM(l.quantite_grammes) AS quantite_grammes
-FROM ligne_repas l
-INNER JOIN repas r ON l.id_repas = r.id_repas
-INNER JOIN aliment al ON l.id_aliment = al.id_aliment
-WHERE r.id_utilisateur = 1
-GROUP BY al.id_aliment, al.nom_aliment
+SELECT aliment.nom_aliment AS nom, COUNT(*) AS nombre_repas, SUM(ligne_repas.quantite_grammes) AS quantite_grammes
+FROM ligne_repas, repas, aliment
+WHERE ligne_repas.id_repas = repas.id_repas
+AND ligne_repas.id_aliment = aliment.id_aliment
+AND repas.id_utilisateur = 1
+GROUP BY aliment.id_aliment, aliment.nom_aliment
 ORDER BY quantite_grammes DESC
 LIMIT 5;
-

@@ -1,6 +1,5 @@
 import SwiftUI
 
-// Le « journal » de l'utilisateur : tous ses repas et toutes ses activités. Partagé par le tableau de bord, les écrans Repas/Activités et l'historique
 @Observable
 final class JournalStore {
     var repas: [Repas] = []
@@ -70,7 +69,6 @@ final class JournalStore {
         activites(le: jour).reduce(0) { $0 + $1.dureeMinutes }
     }
 
-    /// Modifie une activité (PUT) puis remplace l'ancienne dans la liste.
     func modifier(_ activite: Activite) async throws {
         let enregistree = try await activiteService.modifier(activite)
         if let index = activites.firstIndex(where: { $0.id == enregistree.id }) {
@@ -78,9 +76,6 @@ final class JournalStore {
         }
     }
 
-    /// L'API n'a pas de route pour modifier un repas : on enregistre d'abord le nouveau
-    /// (si `nouveau` est nil on ne fait que supprimer), puis on supprime l'ancien.
-    /// Si la création échoue, l'ancien repas reste donc intact.
     func remplacer(_ ancien: Repas, par nouveau: Repas?) async throws {
         var enregistre: Repas?
         if let nouveau {
@@ -93,7 +88,6 @@ final class JournalStore {
         }
     }
 
-    /// À la déconnexion : on vide tout pour ne pas montrer les données au prochain compte.
     func reinitialiser() {
         repas = []
         activites = []

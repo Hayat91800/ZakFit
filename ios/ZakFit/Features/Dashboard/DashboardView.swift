@@ -203,7 +203,6 @@ struct DashboardView: View {
         }
     }
 
-
     @ViewBuilder
     private var banniere: some View {
         if let notification = notifications.banniere {

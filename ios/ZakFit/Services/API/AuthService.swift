@@ -1,6 +1,5 @@
 import Foundation
 
-/// Connexion et inscription auprès de l'API. Le token reçu est rangé dans le Keychain.
 struct AuthService: AuthServiceProtocol {
     private let api: APIClient
 

@@ -1,12 +1,5 @@
-//
-//  Repas.swift
-//  ZakFit
-//
-//  Created by apprenant144 on 27/11/2026.
-//
 
 import SwiftUI
-
 
 struct Repas: Codable, Identifiable, Hashable {
 
@@ -14,9 +7,6 @@ struct Repas: Codable, Identifiable, Hashable {
     var type: TypeRepas
     var date: Date
     var lignes: [LigneRepas]
-
-    // MARK: Totaux du repas
-    // Calculés à partir des lignes : on additionne chaque ligne.
 
     var calories: Double  { lignes.reduce(0) { $0 + $1.calories } }
     var proteines: Double { lignes.reduce(0) { $0 + $1.proteines } }

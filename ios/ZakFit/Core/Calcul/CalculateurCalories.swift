@@ -1,14 +1,11 @@
 import Foundation
 
-// Estime l'objectif calorique quotidien (formule de Mifflin-St Jeor).
-// Résultat : métabolisme de base × facteur d'activité, ajusté selon l'objectif de santé.
 enum CalculateurCalories {
 
     static func caloriesJournalieres(
         sexe: Sexe?, age: Int?, tailleCm: Double?, poidsKg: Double?,
         niveau: NiveauActivite?, objectif: ObjectifSante?
     ) -> Int? {
-        // Sans âge, taille ou poids, on ne peut pas estimer : l'appelant utilisera une valeur par défaut.
         guard let age, let tailleCm, let poidsKg else { return nil }
 
         let base = 10 * poidsKg + 6.25 * tailleCm - 5 * Double(age)

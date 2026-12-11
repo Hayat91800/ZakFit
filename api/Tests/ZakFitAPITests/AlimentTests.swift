@@ -155,7 +155,6 @@ final class AlimentTests: XCTestCase {
             try await envoyer(app, .DELETE, "aliments/\(aliment.id)", token: camille.token) { res in
                 XCTAssertEqual(res.status, .notFound)
             }
-            // L'aliment d'Alex existe toujours.
             let aliments = try await lister(app, token: alex.token)
             XCTAssertTrue(aliments.map(\.id).contains(aliment.id))
         }

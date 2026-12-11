@@ -1,7 +1,6 @@
 import Foundation
 import Security
 
-// Stocke le token JWT dans le Keychain (zone sécurisée de l'iPhone), jamais dans UserDefaults.
 enum TokenStore {
     private static let service = "com.Hayat.ZakFit"
     private static let compte = "jwt"

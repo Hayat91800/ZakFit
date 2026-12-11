@@ -1,6 +1,5 @@
 import SwiftUI
 
-// Messages de confirmation éphémères.
 @Observable
 final class ToastCenter {
     var message: String?

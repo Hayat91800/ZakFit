@@ -1,9 +1,3 @@
-//
-//  SessionStore.swift
-//  ZakFit
-//
-//  Created by apprenant144 on 28/11/2026.
-//
 
 import SwiftUI
 
@@ -23,21 +17,16 @@ final class SessionStore {
         self.objectifService = objectifService
     }
 
-    // Au lancement : si un token est rangé dans le Keychain, on recharge le profil
-    // au lieu de redemander la connexion.
     func restaurer() async {
         guard utilisateur == nil, TokenStore.lire() != nil else { return }
         do {
             let profil = try await profilService.recuperer()
             let objectifs = try await objectifService.recupererObjectifs()
-            // Sans objectif enregistré, l'onboarding n'a pas été terminé.
             ouvrirSession(profil, onboardingTermine: !objectifs.isEmpty)
         } catch {
-            // Token expiré ou API arrêtée : on reste sur l'écran de connexion.
         }
     }
 
-    // onboardingTermine vaut `true` pour une connexion (profil déjà rempli) et `false` après une inscription.
     func ouvrirSession(_ utilisateur: Utilisateur, onboardingTermine: Bool = true) {
         self.utilisateur = utilisateur
         self.onboardingTermine = onboardingTermine
@@ -49,7 +38,6 @@ final class SessionStore {
         onboardingTermine = false
     }
 
-    // Enregistre les modifications du profil et met à jour l'utilisateur connecté.
     func mettreAJour(_ modifie: Utilisateur) async throws {
         utilisateur = try await profilService.mettreAJour(modifie)
     }

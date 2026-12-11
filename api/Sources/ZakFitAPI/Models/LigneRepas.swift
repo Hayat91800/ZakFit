@@ -25,7 +25,6 @@ final class LigneRepas: Model, @unchecked Sendable {
     @CompositeID var id: IDs?
     @Field(key: "quantite_grammes") var quantiteGrammes: Double
 
-
     init() {}
     init(repasID: UUID, alimentID: UUID, quantiteGrammes: Double) {
         self.id = IDs(repasID: repasID, alimentID: alimentID)

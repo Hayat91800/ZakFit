@@ -1,9 +1,3 @@
-//
-//  Validator.swift
-//  ZakFit
-//
-//  Created by apprenant144 on 27/11/2026.
-//
 
 import Foundation
 
@@ -11,7 +5,6 @@ enum Validator {
 
     static func isEmailValide(_ email: String) -> Bool {
         let motif = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
-        // Regex: « Un ou plusieurs caractères autorisés, puis un @, puis un ou plusieurs caractères pour le domaine, puis un point, puis au moins deux lettres. »
         let texte = email.trimmingCharacters(in: .whitespaces)
         return texte.range(of: "^\(motif)$", options: .regularExpression) != nil
     }

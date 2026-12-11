@@ -1,6 +1,5 @@
 import SwiftUI
 
-// Pastille ronde avec les initiales de l'utilisateur.
 struct AppAvatar: View {
 
     let initiales: String

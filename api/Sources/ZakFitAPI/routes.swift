@@ -6,13 +6,6 @@ func routes(_ app: Application) throws {
         "It works!"
     }
 
-    // register controllers here (with project architecture order)
-        // EXAMPLE ->
-        // MyController
-        // Space
-        // MySecondController
-
-    // start here
     try app.register(collection: AuthController())
 
     try app.register(collection: ProfilController())
@@ -33,5 +26,4 @@ func routes(_ app: Application) throws {
 
     try app.register(collection: StatistiquesController())
 
-    // ——————
 }

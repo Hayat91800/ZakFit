@@ -33,7 +33,6 @@ struct RappelsController: RouteCollection {
             throw RappelError.noRappel
         }
 
-        // Seuls les champs envoyés sont modifiés
         if let estActif = data.estActif { rappel.estActif = estActif }
         if let heureRappel = data.heureRappel { rappel.heureRappel = heureRappel }
 

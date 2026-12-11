@@ -8,7 +8,7 @@ struct UtilisateurPayload: JWTPayload, Authenticatable {
 
     func verify(using signer: JWTSigner) throws {
         if self.expiration < Date() {
-            throw JWTError.invalidJWK // Lancer une erreur si le token est expiré
+            throw JWTError.invalidJWK
         }
     }
 

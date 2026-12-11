@@ -107,8 +107,8 @@ Les erreurs sont renvoyées au format `{ "error": true, "reason": "message" }` a
 Le contrôleur `StatistiquesController` exécute trois requêtes SQL écrites à la main avec SQLKit (`req.db as? any SQLDatabase`, puis `sql.raw(...)`), pour calculer des totaux directement dans la base :
 
 1. Bilan d'une journée : `SUM` des calories et des macronutriments des repas, avec `GROUP BY type_repas`.
-2. Bilan des activités : `COUNT` et `SUM` par type d'activité, avec une jointure `INNER JOIN` entre `activite` et `type_activite`.
-3. Aliments les plus consommés : jointure de `ligne_repas`, `repas` et `aliment`, `GROUP BY`, `ORDER BY` et `LIMIT 5`.
+2. Bilan des activités : `COUNT` et `SUM` par type d'activité, avec une jointure écrite `FROM activite, type_activite WHERE …`.
+3. Aliments les plus consommés : jointure de `ligne_repas`, `repas` et `aliment` (`FROM … WHERE …`), `GROUP BY`, `ORDER BY` et `LIMIT 5`.
 
 Les valeurs (identifiant de l'utilisateur, dates) sont toujours passées avec `\(bind:)` : elles sont envoyées séparément de la requête, ce qui évite les injections SQL. L'identifiant de l'utilisateur vient du jeton JWT.
 
