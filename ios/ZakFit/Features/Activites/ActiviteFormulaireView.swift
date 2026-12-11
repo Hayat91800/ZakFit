@@ -1,6 +1,5 @@
 import SwiftUI
 
-// Ajouter une activité
 struct ActiviteFormulaireView: View {
     var estPresente: Bool = false
 

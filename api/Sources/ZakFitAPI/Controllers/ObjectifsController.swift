@@ -38,7 +38,6 @@ struct ObjectifsController: RouteCollection {
 
         let objectif = dto.toModel(utilisateurID: payload.id)
 
-        // Transaction : l'objectif et sa notification sont enregistrés ensemble, ou rien
         try await req.db.transaction { db in
             try await objectif.save(on: db)
 

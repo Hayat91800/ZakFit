@@ -1,12 +1,5 @@
-//
-//  Utilisateur.swift
-//  ZakFit
-//
-//  Created by apprenant144 on 27/11/2026.
-//
 
 import Foundation
-
 
 struct Utilisateur: Codable, Identifiable, Hashable {
 
@@ -24,7 +17,6 @@ struct Utilisateur: Codable, Identifiable, Hashable {
     var dateInscription: Date
     var preferences: [PreferenceAlimentaire]
 
-
     var nomComplet: String { "\(prenom) \(nom)" }
 
     var age: Int? {
@@ -32,7 +24,6 @@ struct Utilisateur: Codable, Identifiable, Hashable {
         return Calendar.current.dateComponents([.year], from: dateNaissance, to: Date()).year
     }
 }
-
 
 extension Utilisateur {
     static let camille = Utilisateur(

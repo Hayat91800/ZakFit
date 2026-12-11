@@ -1,9 +1,3 @@
-//
-//  ConnexionViewModel.swift
-//  ZakFit
-//
-//  Created by apprenant144 on 28/11/2026.
-//
 
 import Foundation
 
@@ -23,7 +17,6 @@ final class ConnexionViewModel {
         self.service = service
     }
 
-    // bouton grisé tant qu'un champ est vide et pendant un chargement
     var boutonActif: Bool {
         !email.isEmpty && !motDePasse.isEmpty && !enCours
     }

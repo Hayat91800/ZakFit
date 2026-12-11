@@ -9,7 +9,6 @@ struct InscriptionView: View {
         Group {
             if let utilisateur = viewModel.utilisateurCree {
                 CompteCreeView(prenom: utilisateur.prenom) {
-                    // On ouvre la session seulement ici : RootView bascule alors sur l'onboarding.
                     session.ouvrirSession(utilisateur, onboardingTermine: false)
                 }
             } else {

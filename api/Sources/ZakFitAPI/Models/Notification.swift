@@ -15,7 +15,6 @@ final class Notification: Model, @unchecked Sendable {
         self.estLue = false
     }
 
-    // Crée une notification prête à être enregistrée (non lue, envoyée maintenant)
     init(utilisateurID: UUID, type: TypeNotification, message: String) {
         self.$utilisateur.id = utilisateurID
         self.type = type

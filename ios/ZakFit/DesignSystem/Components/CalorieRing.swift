@@ -1,10 +1,8 @@
 import SwiftUI
 
-/// Anneau de progression des calories : le total au centre, l'arc orange = part de l'objectif atteinte.
 struct CalorieRing: View {
 
     let valeur: Int
-    /// 0 = vide, 1 = objectif atteint (au-delà de 1, l'anneau reste plein).
     let progression: Double
     var taille: CGFloat = 116
 

@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Champ à choix (menu déroulant) : sexe, niveau d'activité…
-/// Même apparence qu'un FormField, mais la valeur se choisit dans une liste.
 struct SelectField<Valeur: Hashable>: View {
 
     let libelle: String

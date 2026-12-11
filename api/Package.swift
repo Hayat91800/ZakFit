@@ -17,7 +17,6 @@ let package = Package(
         .package(url: "https://github.com/vapor/fluent-sqlite-driver.git", from: "4.6.0"),
         // 🔵 Non-blocking, event-driven networking for Swift. Used for custom executors
         .package(url: "https://github.com/apple/swift-nio.git", from: "2.101.0"),
-        // SQLKit : requêtes SQL écrites en dur (contrôleur Statistiques)
         .package(url: "https://github.com/vapor/sql-kit.git", from: "3.0.0"),
         // Gatekeeper: middleware conçu pour limiter le nombre de requête d'un client peut faire sur une periode définie
         .package(url: "https://github.com/nodes-vapor/gatekeeper.git", from: "4.0.0"),

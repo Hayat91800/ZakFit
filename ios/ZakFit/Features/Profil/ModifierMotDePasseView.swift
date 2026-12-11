@@ -75,7 +75,6 @@ struct ModifierMotDePasseView: View {
             toast.afficher("Mot de passe mis à jour")
             dismiss()
         } catch {
-            // Ex. « Le mot de passe actuel est incorrect. » (renvoyé par l'API)
             messageErreur = error.localizedDescription
         }
     }

@@ -1,7 +1,6 @@
 @testable import ZakFitAPI
 import XCTVapor
 
-// Tests des trois routes /statistiques, qui utilisent des requêtes SQL écrites en dur.
 final class StatistiquesTests: XCTestCase {
 
     private func bilanRepas(_ app: Application, token: String, chemin: String) async throws -> BilanRepasDTO {
@@ -31,8 +30,6 @@ final class StatistiquesTests: XCTestCase {
         return aliments
     }
 
-    // MARK: - Bilan des repas
-
     func testMealSummaryTotalsTheDayAndGroupsByMealType() async throws {
         try await withApp { app in
             let compte = try await inscrire(app)
@@ -48,7 +45,6 @@ final class StatistiquesTests: XCTestCase {
                 app, token: compte.token, type: .petitDejeuner, date: dateISO("2026-12-01T08:00:00Z"),
                 lignes: [(granola, 50)]
             )
-            // Un repas d'un autre jour : il ne doit pas être compté.
             try await creerRepas(
                 app, token: compte.token, type: .dejeuner, date: dateISO("2026-12-02T12:00:00Z"),
                 lignes: [(banane, 100)]
@@ -94,8 +90,6 @@ final class StatistiquesTests: XCTestCase {
         }
     }
 
-    // MARK: - Bilan des activités
-
     func testActivitySummaryGroupsByTypeOverThePeriod() async throws {
         try await withApp { app in
             let compte = try await inscrire(app)
@@ -103,7 +97,6 @@ final class StatistiquesTests: XCTestCase {
             try await creerActivite(app, token: compte.token, type: "CARDIO", nom: "Vélo", dureeMinutes: 45, caloriesBrulees: 400, date: dateISO("2026-12-02T12:00:00Z"))
             try await creerActivite(app, token: compte.token, type: "YOGA", nom: "Yoga du soir", dureeMinutes: 60, caloriesBrulees: 150, date: dateISO("2026-12-03T12:00:00Z"))
             try await creerActivite(app, token: compte.token, type: "MARCHE", nom: "Balade", dureeMinutes: 15, caloriesBrulees: 60, date: dateISO("2026-12-03T18:00:00Z"))
-            // Une activité hors période : elle ne doit pas être comptée.
             try await creerActivite(app, token: compte.token, type: "CARDIO", nom: "Natation", dureeMinutes: 90, caloriesBrulees: 700, date: dateISO("2026-12-10T12:00:00Z"))
 
             let bilan = try await bilanActivites(
@@ -115,7 +108,6 @@ final class StatistiquesTests: XCTestCase {
             XCTAssertEqual(bilan.minutes, 150)
             XCTAssertEqual(bilan.calories, 910)
             XCTAssertEqual(bilan.parType.count, 3)
-            // Triés par minutes décroissantes : CARDIO (75), YOGA (60), MARCHE (15).
             XCTAssertEqual(bilan.parType.map(\.type), ["CARDIO", "YOGA", "MARCHE"])
             XCTAssertEqual(bilan.parType[0].seances, 2)
             XCTAssertEqual(bilan.parType[0].minutes, 75)
@@ -139,8 +131,6 @@ final class StatistiquesTests: XCTestCase {
             XCTAssertTrue(bilan.parType.isEmpty)
         }
     }
-
-    // MARK: - Aliments les plus consommés
 
     func testMostEatenFoodsAreRankedByTotalQuantity() async throws {
         try await withApp { app in
@@ -179,8 +169,6 @@ final class StatistiquesTests: XCTestCase {
             XCTAssertTrue(aliments.isEmpty)
         }
     }
-
-    // MARK: - Sécurité
 
     func testStatisticsRoutesWithoutTokenReturnUnauthorized() async throws {
         try await withApp { app in

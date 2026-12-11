@@ -1,9 +1,3 @@
-//
-//  Aliment.swift
-//  ZakFit
-//
-//  Created by apprenant144 on 27/11/2026.
-//
 
 import Foundation
 

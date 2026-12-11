@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Ligne de choix avec coche, à empiler dans une carte (objectif, préférences, filtres…).
 struct SelectableRow: View {
 
     let titre: String

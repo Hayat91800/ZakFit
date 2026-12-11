@@ -22,8 +22,6 @@ final class AuthTests: XCTestCase {
         }
     }
 
-    // La validation .email de Vapor s'applique au JSON brut et refuse cet email (domaine en majuscules) :
-    // l'inscription est donc rejetée avant le passage en minuscules.
     func testSignUpWithUppercaseEmailReturnsBadRequest() async throws {
         try await withApp { app in
             try await envoyer(
@@ -109,7 +107,6 @@ final class AuthTests: XCTestCase {
 
     func testSignUpWithPasswordMissingRulesReturnsBadRequest() async throws {
         try await withApp { app in
-            // 8 caractères ou plus, mais ni majuscule, ni chiffre, ni caractère spécial
             try await envoyer(
                 app, .POST, "auth/inscription",
                 body: InscriptionBody(prenom: "Camille", nom: "Durand", email: "camille@example.com", motDePasse: "motdepasse")
@@ -195,7 +192,6 @@ final class AuthTests: XCTestCase {
 
     func testLoginWithUnknownEmailReturnsSameErrorAsWrongPassword() async throws {
         try await withApp { app in
-            // Le message est identique dans les deux cas : on ne révèle pas si le compte existe.
             try await envoyer(
                 app, .POST, "auth/connexion",
                 body: LoginRequest(email: "inconnu@example.com", motDePasse: motDePasseValide)

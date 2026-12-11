@@ -1,9 +1,3 @@
-//
-//  ConnexionView.swift
-//  ZakFit
-//
-//  Created by apprenant144 on 28/11/2026.
-//
 
 import SwiftUI
 

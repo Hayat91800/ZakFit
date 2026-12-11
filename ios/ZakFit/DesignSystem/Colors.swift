@@ -1,7 +1,3 @@
-//
-//  Colors.swift
-//  ZakFit
-//
 
 import SwiftUI
 

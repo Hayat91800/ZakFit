@@ -5,13 +5,9 @@ import FluentSQLiteDriver
 import Vapor
 import Gatekeeper
 
-/// configures your application
 func configure(_ app: Application) async throws {
-    // uncomment to serve files from /Public folder
-    // app.middleware.use(FileMiddleware(publicDirectory: app.directory.publicDirectory))
 
     if app.environment == .testing {
-        // Pendant les tests : une base SQLite neuve, en mémoire, pour chaque test.
         app.databases.use(.sqlite(.memory), as: .sqlite)
     } else {
         app.databases.use(DatabaseConfigurationFactory.mysql(
@@ -31,13 +27,6 @@ func configure(_ app: Application) async throws {
     ContentConfiguration.global.use(decoder: decoder, for: .json)
     ContentConfiguration.global.use(urlDecoder: URLEncodedFormDecoder(configuration: .init(dateDecodingStrategy: .iso8601)))
 
-    // register migrations here (with project architecture order)
-        // EXAMPLE ->
-        // MyMigration
-        // Space
-        // MySecondMigration
-
-    // start here
     app.migrations.add(CreateUtilisateur())
 
     app.migrations.add(CreatePreferenceAlimentaire())
@@ -62,39 +51,24 @@ func configure(_ app: Application) async throws {
 
     app.migrations.add(SeedCatalogues())
 
-    // Exécute les migrations au démarrage (création des tables + seed)
     try await app.autoMigrate()
 
-
-    // Configuration de CORS
     let corsConfiguration = CORSMiddleware.Configuration(
-        // .all autorise toutes les origines a acceder à l'api
         allowedOrigin : .all,
-        // Specifie quel methode HTTP sont autorisé pour les requêtes cross-origin
-        // OPTIONS: necessaire pour les request preflight
         allowedMethods: [.GET, .POST, .PUT, .PATCH, .DELETE, .OPTIONS],
-        // Specifie quel en tête HTTP peuvent être envoye par le client lors de requête cross-origin
         allowedHeaders: [.accept, .authorization, .contentType, .origin],
-        // Duree pendant laquelle le resultat d'une requete preflight est mis en cache par le navigateur
         cacheExpiration: 3600 * 24
     )
 
-    // Ajout du middleware CORS à l'application
-    // Il doit passer AVANT le ErrorMiddleware : sinon les réponses d'erreur
-    // (409, 403…) partent sans en-têtes CORS et le navigateur les bloque.
     let corsMiddleware = CORSMiddleware(configuration: corsConfiguration)
     app.middleware = .init()
     app.middleware.use(corsMiddleware)
     app.middleware.use(ErrorMiddleware.default(environment: app.environment))
 
-    // Gatekeeper: middleware conçu pour limiter le nombre de requête d'un client peut faire sur une periode définie
     app.caches.use(.memory)
-    // Limite lue dans RATE_LIMIT (100 par défaut) : on peut l'augmenter en développement pour lancer la collection Postman
     let limiteParMinute = Environment.get("RATE_LIMIT").flatMap(Int.init(_:)) ?? 100
     app.gatekeeper.config = .init(maxRequests: limiteParMinute, per: .minute)
     app.middleware.use(GatekeeperMiddleware())
 
-
-    // register routes
     try routes(app)
 }

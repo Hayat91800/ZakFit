@@ -6,7 +6,6 @@ final class Objectif: Model, @unchecked Sendable {
 
     @ID(custom: "id_objectif", generatedBy: .random) var id: UUID?
     @Parent(key: "id_utilisateur") var utilisateur: Utilisateur
-    // Date de création : sert à retrouver l'objectif courant (le plus récent)
     @Timestamp(key: "date_creation", on: .create) var dateCreation: Date?
     @Field(key: "mode_calcul_calories") var modeCalcul: ModeCalcul
     @Field(key: "calories_journalieres") var caloriesJournalieres: Int

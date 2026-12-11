@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Bannière de notification affichée en haut de l'écran (rappel, félicitations, encouragement).
 struct NotificationBanner: View {
 
     let icone: String

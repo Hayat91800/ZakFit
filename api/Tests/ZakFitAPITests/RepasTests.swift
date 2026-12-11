@@ -285,7 +285,6 @@ final class RepasTests: XCTestCase {
             try await envoyer(app, .GET, "repas/\(repas.id)", token: compte.token) { res in
                 XCTAssertEqual(res.status, .notFound)
             }
-            // Les lignes sont supprimées avec le repas, pas l'aliment.
             let lignes = try await LigneRepas.query(on: app.db).count()
             XCTAssertEqual(lignes, 0)
             let existant = try await Aliment.find(banane.id, on: app.db)

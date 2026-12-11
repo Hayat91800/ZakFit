@@ -25,7 +25,7 @@ Sources/ZakFitAPI/
 ├── Migrations/    une migration par table du MPD, plus le jeu de données de référence
 ├── Models/        modèles Fluent (+ Enums/)
 ├── configure.swift, routes.swift, Secrets.swift, entrypoint.swift
-Postman/           collections de test et de données fictives
+Postman/           collection Postman de données fictives
 Public/            fichiers statiques
 Tests/             tests unitaires XCTVapor
 ```
@@ -60,7 +60,7 @@ L'API crée elle-même son schéma au démarrage grâce aux migrations Fluent.
 | --- | --- |
 | `JWT_SECRET` | Clé de signature des jetons. Obligatoire : sans elle, l'API ne démarre pas |
 | `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `DATABASE_NAME` | Connexion MySQL |
-| `RATE_LIMIT` | Requêtes par minute et par client (100 par défaut ; mettre 1000 en local pour lancer les collections Postman) |
+| `RATE_LIMIT` | Requêtes par minute et par client (100 par défaut ; mettre 1000 en local pour lancer la collection Postman) |
 
 ## Routes
 
@@ -107,8 +107,8 @@ Les erreurs sont renvoyées au format `{ "error": true, "reason": "message" }` a
 Le contrôleur `StatistiquesController` exécute trois requêtes SQL écrites à la main avec SQLKit (`req.db as? any SQLDatabase`, puis `sql.raw(...)`), pour calculer des totaux directement dans la base :
 
 1. Bilan d'une journée : `SUM` des calories et des macronutriments des repas, avec `GROUP BY type_repas`.
-2. Bilan des activités : `COUNT` et `SUM` par type d'activité, avec une jointure `INNER JOIN` entre `activite` et `type_activite`.
-3. Aliments les plus consommés : jointure de `ligne_repas`, `repas` et `aliment`, `GROUP BY`, `ORDER BY` et `LIMIT 5`.
+2. Bilan des activités : `COUNT` et `SUM` par type d'activité, avec une jointure écrite `FROM activite, type_activite WHERE …`.
+3. Aliments les plus consommés : jointure de `ligne_repas`, `repas` et `aliment` (`FROM … WHERE …`), `GROUP BY`, `ORDER BY` et `LIMIT 5`.
 
 Les valeurs (identifiant de l'utilisateur, dates) sont toujours passées avec `\(bind:)` : elles sont envoyées séparément de la requête, ce qui évite les injections SQL. L'identifiant de l'utilisateur vient du jeton JWT.
 
@@ -124,10 +124,6 @@ swift test
 
 Chaque test s'exécute sur une base SQLite en mémoire, créée à neuf puis détruite : aucune base MySQL n'est nécessaire et les tests ne s'influencent pas entre eux.
 
-### Collections Postman
+### Collection Postman
 
-Lancer l'API (avec `RATE_LIMIT=1000`), puis exécuter avec le Runner de Postman :
-
-- `ZakFit_API.postman_collection.json` : tests de toutes les routes (191 tests)
-- `ZakFit_Donnees_Fictives.postman_collection.json` : crée le compte de démonstration `camille.durand@email.fr` avec 14 jours de repas et d'activités
-- `ZakFit_Utilitaires.postman_collection.json` : requêtes à envoyer une par une (compte vide pour tester l'onboarding, suppression des comptes de test)
+Lancer l'API (avec `RATE_LIMIT=1000`), puis exécuter avec le Runner de Postman `ZakFit_Donnees_Fictives.postman_collection.json` : elle crée le compte de démonstration `camille.durand@email.fr` avec 14 jours de repas et d'activités.

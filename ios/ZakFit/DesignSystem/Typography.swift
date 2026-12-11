@@ -1,7 +1,3 @@
-//
-//  Typography.swift
-//  ZakFit
-//
 
 import SwiftUI
 

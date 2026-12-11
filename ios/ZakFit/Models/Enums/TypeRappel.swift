@@ -1,14 +1,6 @@
-//
-//  TypeRappel.swift
-//  ZakFit
-//
-//  Created by apprenant144 on 27/11/2026.
-//
 
 import Foundation
 
-/// Type de rappel que l'utilisateur peut activer ou désactiver
-/// (colonne `type_rappel` de la table `rappel_parametre`).
 enum TypeRappel: String, Codable, CaseIterable, Identifiable {
 
     case entrainement         = "ENTRAINEMENT"
@@ -27,7 +19,6 @@ enum TypeRappel: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    /// Phrase d'explication affichée sous chaque réglage.
     var description: String {
         switch self {
         case .entrainement:         return "Une alerte quand votre objectif hebdomadaire d'activité approche."

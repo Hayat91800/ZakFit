@@ -37,7 +37,6 @@ final class UtilisateurPreference: Model, @unchecked Sendable {
     var utilisateur: Utilisateur { id!.utilisateur }
     var preference: PreferenceAlimentaire { id!.preference }
 
-
     init() {}
     init(utilisateurID: UUID, preferenceID: UUID) {
         self.id = IDs(utilisateurID: utilisateurID, preferenceID: preferenceID)

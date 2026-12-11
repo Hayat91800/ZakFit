@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Champ de date (date de naissance, aller à une date…), même apparence que FormField.
 struct DateField: View {
 
     let libelle: String

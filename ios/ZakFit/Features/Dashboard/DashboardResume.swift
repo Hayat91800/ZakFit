@@ -6,8 +6,6 @@ struct JourCalories: Identifiable {
     var id: Date { date }
 }
 
-// Tout ce que le tableau de bord affiche, calculé à partir du journal et de l'objectif.
-// Ce n'est qu'une photo à un instant donné : la vue la recalcule à chaque changement des stores.
 struct DashboardResume {
     let objectif: Int
     let caloriesConsommees: Int
@@ -27,7 +25,6 @@ struct DashboardResume {
         caloriesBrulees = journal.caloriesBrulees(le: date)
         minutesActivite = journal.minutesActivite(le: date)
 
-        // Semaine du lundi au dimanche
         var calendrier = Calendar(identifier: .gregorian)
         calendrier.firstWeekday = 2
         let debut = calendrier.dateInterval(of: .weekOfYear, for: date)?.start ?? date

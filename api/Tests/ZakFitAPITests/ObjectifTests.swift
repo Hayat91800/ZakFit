@@ -64,7 +64,6 @@ final class ObjectifTests: XCTestCase {
 
             try await envoyer(app, .GET, "notifications", token: compte.token) { res in
                 let messages = try res.content.decode([NotificationResponseDTO].self).map(\.message)
-                // Message de bienvenue + message d'objectif
                 XCTAssertEqual(messages.count, 2)
                 XCTAssertTrue(messages.contains { $0.contains("2200 kcal") })
             }

@@ -1,9 +1,3 @@
-//
-//  PreferenceAlimentaire.swift
-//  ZakFit
-//
-//  Created by apprenant144 on 27/11/2026.
-//
 
 import Foundation
 
@@ -23,6 +17,5 @@ extension PreferenceAlimentaire {
     static let sansLactose = PreferenceAlimentaire(id: UUID(), libelle: "Sans lactose")
     static let halal       = PreferenceAlimentaire(id: UUID(), libelle: "Halal")
 
-    /// Liste proposée à l'onboarding et dans le profil (plus tard : renvoyée par l'API).
     static let catalogue: [PreferenceAlimentaire] = [.vegetarien, .vegan, .sansGluten, .sansLactose, .halal]
 }
