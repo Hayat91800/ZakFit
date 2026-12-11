@@ -1,0 +1,790 @@
+{
+  "info": {
+    "name": "ZakFit - Données fictives (démo front)",
+    "description": "Crée le compte démo Camille Durand (camille.durand@email.fr / Zakfit2026!) avec profil, objectif, aliments, 14 jours de repas et d'activités. Relançable à volonté : le compte démo est supprimé puis recréé à chaque exécution. Prérequis : API lancée, RATE_LIMIT=1000 dans le .env.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "email",
+      "value": "camille.durand@email.fr"
+    },
+    {
+      "key": "motDePasse",
+      "value": "Zakfit2026!"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "preferenceVegetarienId",
+      "value": ""
+    },
+    {
+      "key": "aliments",
+      "value": ""
+    },
+    {
+      "key": "debutVerif",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1 - Compte démo (Camille Durand)",
+      "item": [
+        {
+          "name": "1.1 Tentative de connexion (compte déjà existant ?)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/connexion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "connexion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Si le compte démo existe déjà, on récupère son token pour pouvoir le supprimer à l'étape suivante."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut attendu [200,401]', () => pm.expect([200,401]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set('token', pm.response.json().token); } else { pm.collectionVariables.set('token', ''); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.2 Suppression de l'ancien compte démo (réinitialisation)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/profil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil"
+              ]
+            },
+            "description": "Supprime le compte, ses repas, activités, objectifs et notifications. 401 = il n'existait pas encore : normal."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut attendu [204,401]', () => pm.expect([204,401]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.3 Inscription de Camille",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/inscription",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "inscription"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prenom\": \"Camille\",\n  \"nom\": \"Durand\",\n  \"email\": \"{{email}}\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut attendu [200,201]', () => pm.expect([200,201]).to.include(pm.response.code));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('token', j.token);",
+                  "pm.collectionVariables.set('userId', j.utilisateur.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.4 Récupération des préférences alimentaires",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "preferences"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut attendu [200]', () => pm.expect([200]).to.include(pm.response.code));",
+                  "const prefs = pm.response.json();",
+                  "const veg = prefs.find(p => p.libelle === 'Végétarien');",
+                  "pm.test('Préférence Végétarien trouvée', () => pm.expect(veg).to.not.be.undefined);",
+                  "pm.collectionVariables.set('preferenceVegetarienId', veg.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.5 Profil de Camille",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"taille\": 168,\n  \"poids\": 64,\n  \"sexe\": \"FEMME\",\n  \"dateNaissance\": \"1990-03-12T00:00:00Z\",\n  \"niveauActivite\": \"MODERE\",\n  \"objectifSante\": \"PERTE_DE_POIDS\",\n  \"preferenceIDs\": [\"{{preferenceVegetarienId}}\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut attendu [200]', () => pm.expect([200]).to.include(pm.response.code));",
+                  "const j = pm.response.json();",
+                  "pm.test('Profil complété', () => { pm.expect(j.taille).to.eql(168); pm.expect(j.preferences.length).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.6 Objectif calorique",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/objectifs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "objectifs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"modeCalcul\": \"AUTOMATIQUE\",\n  \"caloriesJournalieres\": 2000,\n  \"seancesParSemaine\": 4,\n  \"dureeSeanceMinutes\": 45,\n  \"caloriesBruleesJour\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut attendu [200,201]', () => pm.expect([200,201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 - Aliments",
+      "item": [
+        {
+          "name": "2.1 Récupération du catalogue d'aliments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/aliments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "aliments"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut attendu [200]', () => pm.expect([200]).to.include(pm.response.code));",
+                  "const liste = pm.response.json();",
+                  "pm.test('14 aliments communs', () => pm.expect(liste.length).to.be.at.least(14));",
+                  "const carte = {};",
+                  "liste.forEach(a => { carte[a.nom] = a.id; });",
+                  "pm.collectionVariables.set('aliments', JSON.stringify(carte));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.2 Aliment personnalisé : Houmous maison",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/aliments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "aliments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Houmous maison\",\n  \"calories100g\": 230,\n  \"proteines100g\": 8,\n  \"glucides100g\": 14,\n  \"lipides100g\": 18\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut attendu [200,201]', () => pm.expect([200,201]).to.include(pm.response.code));",
+                  "const a = pm.response.json();",
+                  "const carte = JSON.parse(pm.collectionVariables.get('aliments'));",
+                  "carte[a.nom] = a.id;",
+                  "pm.collectionVariables.set('aliments', JSON.stringify(carte));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.3 Aliment personnalisé : Granola maison",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/aliments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "aliments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Granola maison\",\n  \"calories100g\": 450,\n  \"proteines100g\": 10,\n  \"glucides100g\": 60,\n  \"lipides100g\": 18\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut attendu [200,201]', () => pm.expect([200,201]).to.include(pm.response.code));",
+                  "const a = pm.response.json();",
+                  "const carte = JSON.parse(pm.collectionVariables.get('aliments'));",
+                  "carte[a.nom] = a.id;",
+                  "pm.collectionVariables.set('aliments', JSON.stringify(carte));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 - Journal : repas et activités des 14 derniers jours",
+      "item": [
+        {
+          "name": "3.1 Génération des repas (≈ 45 requêtes)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/profil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil"
+              ]
+            },
+            "description": "Cette requête lance elle-même les créations de repas depuis son script de test (onglet Tests). Les dates sont calculées à partir d'aujourd'hui."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.collectionVariables.get('baseUrl');",
+                  "const token = pm.collectionVariables.get('token');",
+                  "const aliments = JSON.parse(pm.collectionVariables.get('aliments') || '{}');",
+                  "const JOURS = 14;                                   // nombre de jours d'historique générés",
+                  "const facteurs = [1, 1.15, 0.9, 1.05, 0.8, 1.2, 0.95];   // petites variations de quantité d'un jour à l'autre",
+                  "",
+                  "// Date locale (jour décalé, heure donnée) au format ISO 8601 sans millisecondes, comme l'attend l'API",
+                  "function dateIso(jour, heure) {",
+                  "    const d = new Date();",
+                  "    d.setDate(d.getDate() - jour);",
+                  "    d.setHours(heure, 0, 0, 0);",
+                  "    return d;",
+                  "}",
+                  "function enTexte(d) { return d.toISOString().replace('.000Z', 'Z'); }",
+                  "",
+                  "// Envoie les requêtes l'une après l'autre, puis affiche le bilan",
+                  "function envoyerTout(taches, chemin, libelle) {",
+                  "    let reussies = 0;",
+                  "    const echecs = [];",
+                  "    function suivante(i) {",
+                  "        if (i >= taches.length) {",
+                  "            console.log(libelle + ' : ' + reussies + ' créé(s), ' + echecs.length + ' échec(s)');",
+                  "            pm.test(reussies + ' ' + libelle + ' créé(s)', () => pm.expect(echecs, JSON.stringify(echecs.slice(0, 3))).to.eql([]));",
+                  "            return;",
+                  "        }",
+                  "        pm.sendRequest({",
+                  "            url: base + chemin, method: 'POST',",
+                  "            header: [{ key: 'Content-Type', value: 'application/json' }, { key: 'Authorization', value: 'Bearer ' + token }],",
+                  "            body: { mode: 'raw', raw: JSON.stringify(taches[i]) }",
+                  "        }, (erreur, reponse) => {",
+                  "            if (erreur || reponse.code >= 300) {",
+                  "                echecs.push({ requete: taches[i], code: reponse ? reponse.code : 'réseau', message: reponse ? reponse.text() : String(erreur) });",
+                  "            } else {",
+                  "                reussies++;",
+                  "            }",
+                  "            suivante(i + 1);",
+                  "        });",
+                  "    }",
+                  "    suivante(0);",
+                  "}",
+                  "",
+                  "// Menus végétariens (Camille est végétarienne), chaque type de repas a trois variantes",
+                  "const petitsDejeuners = [",
+                  "    [[\"Flocons d'avoine\", 60], [\"Yaourt nature\", 125], [\"Banane\", 100]],",
+                  "    [[\"Pain complet\", 70], [\"Œuf dur\", 60], [\"Pomme\", 120]],",
+                  "    [[\"Fromage blanc 0 %\", 150], [\"Granola maison\", 40], [\"Amandes\", 15]]",
+                  "];",
+                  "const dejeuners = [",
+                  "    [[\"Lentilles cuites\", 200], [\"Riz basmati cuit\", 150], [\"Brocoli cuit\", 120]],",
+                  "    [[\"Pâtes cuites\", 220], [\"Brocoli cuit\", 150], [\"Œuf dur\", 60]],",
+                  "    [[\"Riz basmati cuit\", 200], [\"Lentilles cuites\", 180], [\"Houmous maison\", 40]]",
+                  "];",
+                  "const collations = [",
+                  "    [[\"Banane\", 120]],",
+                  "    [[\"Amandes\", 25], [\"Pomme\", 150]],",
+                  "    [[\"Yaourt nature\", 125]]",
+                  "];",
+                  "const diners = [",
+                  "    [[\"Pâtes cuites\", 180], [\"Brocoli cuit\", 150]],",
+                  "    [[\"Lentilles cuites\", 220], [\"Pain complet\", 50]],",
+                  "    [[\"Riz basmati cuit\", 180], [\"Œuf dur\", 120], [\"Brocoli cuit\", 100]]",
+                  "];",
+                  "",
+                  "const maintenant = new Date();",
+                  "const taches = [];",
+                  "for (let jour = 0; jour < JOURS; jour++) {",
+                  "    const facteur = facteurs[jour % facteurs.length];",
+                  "    const repas = (type, heure, composition) => {",
+                  "        const date = dateIso(jour, heure);",
+                  "        if (date > maintenant) return;           // pas de repas dans le futur",
+                  "        taches.push({",
+                  "            type: type, date: enTexte(date),",
+                  "            lignes: composition.map(([nom, grammes]) => ({ alimentID: aliments[nom], quantiteGrammes: Math.round(grammes * facteur) }))",
+                  "        });",
+                  "    };",
+                  "    repas('PETIT_DEJEUNER', 8, petitsDejeuners[jour % 3]);",
+                  "    repas('DEJEUNER', 12, dejeuners[jour % 3]);",
+                  "    if (jour % 2 === 0) repas('COLLATION', 16, collations[jour % 3]);",
+                  "    repas('DINER', 20, diners[jour % 3]);",
+                  "}",
+                  "",
+                  "// Vérifie qu'aucun aliment n'est introuvable avant d'envoyer",
+                  "const manquants = [];",
+                  "taches.forEach(t => t.lignes.forEach(l => { if (!l.alimentID) manquants.push(l); }));",
+                  "pm.test('Tous les aliments existent dans la base', () => pm.expect(manquants.length).to.eql(0));",
+                  "if (manquants.length === 0) envoyerTout(taches, '/repas', 'repas');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.2 Génération des activités (≈ 17 requêtes)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/profil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profil"
+              ]
+            },
+            "description": "Même principe pour les séances : course, yoga, marche, renforcement."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.collectionVariables.get('baseUrl');",
+                  "const token = pm.collectionVariables.get('token');",
+                  "const aliments = JSON.parse(pm.collectionVariables.get('aliments') || '{}');",
+                  "const JOURS = 14;                                   // nombre de jours d'historique générés",
+                  "const facteurs = [1, 1.15, 0.9, 1.05, 0.8, 1.2, 0.95];   // petites variations de quantité d'un jour à l'autre",
+                  "",
+                  "// Date locale (jour décalé, heure donnée) au format ISO 8601 sans millisecondes, comme l'attend l'API",
+                  "function dateIso(jour, heure) {",
+                  "    const d = new Date();",
+                  "    d.setDate(d.getDate() - jour);",
+                  "    d.setHours(heure, 0, 0, 0);",
+                  "    return d;",
+                  "}",
+                  "function enTexte(d) { return d.toISOString().replace('.000Z', 'Z'); }",
+                  "",
+                  "// Envoie les requêtes l'une après l'autre, puis affiche le bilan",
+                  "function envoyerTout(taches, chemin, libelle) {",
+                  "    let reussies = 0;",
+                  "    const echecs = [];",
+                  "    function suivante(i) {",
+                  "        if (i >= taches.length) {",
+                  "            console.log(libelle + ' : ' + reussies + ' créé(s), ' + echecs.length + ' échec(s)');",
+                  "            pm.test(reussies + ' ' + libelle + ' créé(s)', () => pm.expect(echecs, JSON.stringify(echecs.slice(0, 3))).to.eql([]));",
+                  "            return;",
+                  "        }",
+                  "        pm.sendRequest({",
+                  "            url: base + chemin, method: 'POST',",
+                  "            header: [{ key: 'Content-Type', value: 'application/json' }, { key: 'Authorization', value: 'Bearer ' + token }],",
+                  "            body: { mode: 'raw', raw: JSON.stringify(taches[i]) }",
+                  "        }, (erreur, reponse) => {",
+                  "            if (erreur || reponse.code >= 300) {",
+                  "                echecs.push({ requete: taches[i], code: reponse ? reponse.code : 'réseau', message: reponse ? reponse.text() : String(erreur) });",
+                  "            } else {",
+                  "                reussies++;",
+                  "            }",
+                  "            suivante(i + 1);",
+                  "        });",
+                  "    }",
+                  "    suivante(0);",
+                  "}",
+                  "",
+                  "const maintenant = new Date();",
+                  "const taches = [];",
+                  "for (let jour = 0; jour < JOURS; jour++) {",
+                  "    const activite = (type, nom, minutes, calories, heure) => {",
+                  "        const date = dateIso(jour, heure);",
+                  "        if (date > maintenant) return;",
+                  "        taches.push({ type: type, nom: nom, dureeMinutes: minutes, caloriesBrulees: calories, date: enTexte(date) });",
+                  "    };",
+                  "    if (jour % 2 === 0) activite('CARDIO', 'Course à pied', 30, 320, 7);",
+                  "    if (jour % 3 === 0) activite('YOGA', 'Yoga', 22, 160, 18);",
+                  "    if (jour % 5 === 1) activite('MARCHE', 'Marche', 40, 150, 17);",
+                  "    if (jour % 7 === 3) activite('MUSCULATION', 'Séance de renforcement', 45, 280, 19);",
+                  "}",
+                  "envoyerTout(taches, '/activites', 'activités');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4 - Vérifications",
+      "item": [
+        {
+          "name": "4.1 Repas des 30 derniers jours",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/repas?debut={{debutVerif}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "repas"
+              ],
+              "query": [
+                {
+                  "key": "debut",
+                  "value": "{{debutVerif}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(); d.setDate(d.getDate() - 30); d.setHours(0, 0, 0, 0);",
+                  "pm.collectionVariables.set('debutVerif', d.toISOString().replace('.000Z', 'Z'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut attendu [200]', () => pm.expect([200]).to.include(pm.response.code));",
+                  "const j = pm.response.json();",
+                  "pm.test('Au moins 35 repas', () => pm.expect(j.length).to.be.at.least(35));",
+                  "pm.test('Totaux calculés', () => pm.expect(j.every(r => r.calories > 0)).to.eql(true));",
+                  "pm.test('Lignes avec aliments', () => pm.expect(j.every(r => r.lignes.length > 0 && r.lignes[0].aliment.nom)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.2 Activités",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/activites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "activites"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut attendu [200]', () => pm.expect([200]).to.include(pm.response.code));",
+                  "const j = pm.response.json();",
+                  "pm.test('Au moins 12 activités', () => pm.expect(j.length).to.be.at.least(12));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.3 Objectif courant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/objectifs/courant",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "objectifs",
+                "courant"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut attendu [200]', () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test('2000 kcal', () => pm.expect(pm.response.json().caloriesJournalieres).to.eql(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.4 Notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut attendu [200]', () => pm.expect([200]).to.include(pm.response.code));",
+                  "const j = pm.response.json();",
+                  "pm.test('Notifications générées (bienvenue, objectif, séances)', () => pm.expect(j.length).to.be.at.least(10));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.5 Rappels",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rappels",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rappels"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut attendu [200]', () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test('4 rappels par défaut', () => pm.expect(pm.response.json().length).to.eql(4));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
