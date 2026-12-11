@@ -52,6 +52,11 @@ struct RepasController: RouteCollection {
         let payload = try req.auth.require(UtilisateurPayload.self)
         try CreateRepasDTO.validate(content: req)
         let dto = try req.content.decode(CreateRepasDTO.self)
+
+        // La validation du repas ne contrôle pas les quantités des lignes : on le fait ici.
+        guard dto.lignes.allSatisfy({ $0.quantiteGrammes >= 0.1 }) else {
+            throw RepasError.invalidQuantity
+        }
         
         let alimentIDs = dto.lignes.map { $0.alimentID }
         guard Set(alimentIDs).count == alimentIDs.count else {
