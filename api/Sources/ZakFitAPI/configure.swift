@@ -1,6 +1,7 @@
 import NIOSSL
 import Fluent
 import FluentMySQLDriver
+import FluentSQLiteDriver
 import Vapor
 import Gatekeeper
 
@@ -9,21 +10,18 @@ func configure(_ app: Application) async throws {
     // uncomment to serve files from /Public folder
     // app.middleware.use(FileMiddleware(publicDirectory: app.directory.publicDirectory))
 
-    // Les tests annulent leurs migrations : ils utilisent une base distincte.
-    let databaseName: String
     if app.environment == .testing {
-        databaseName = Environment.get("TEST_DATABASE_NAME") ?? "zakfit_tests"
+        // Pendant les tests : une base SQLite neuve, en mémoire, pour chaque test.
+        app.databases.use(.sqlite(.memory), as: .sqlite)
     } else {
-        databaseName = Environment.get("DATABASE_NAME") ?? "zakfit"
+        app.databases.use(DatabaseConfigurationFactory.mysql(
+            hostname: Environment.get("DATABASE_HOST") ?? "localhost",
+            port: Environment.get("DATABASE_PORT").flatMap(Int.init(_:)) ?? 3306,
+            username: Environment.get("DATABASE_USERNAME") ?? "root",
+            password: Environment.get("DATABASE_PASSWORD") ?? "",
+            database: Environment.get("DATABASE_NAME") ?? "zakfit"
+        ), as: .mysql)
     }
-
-    app.databases.use(DatabaseConfigurationFactory.mysql(
-        hostname: Environment.get("DATABASE_HOST") ?? "localhost",
-        port: Environment.get("DATABASE_PORT").flatMap(Int.init(_:)) ?? 3306,
-        username: Environment.get("DATABASE_USERNAME") ?? "root",
-        password: Environment.get("DATABASE_PASSWORD") ?? "",
-        database: databaseName
-    ), as: .mysql)
 
     let encoder = JSONEncoder()
     encoder.dateEncodingStrategy = .iso8601
