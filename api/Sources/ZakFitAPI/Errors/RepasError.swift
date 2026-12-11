@@ -7,6 +7,7 @@ enum RepasError: Error {
     case noAliment
     case duplicateAliment
     case noLigne
+    case invalidQuantity
 
 }
 
@@ -16,7 +17,7 @@ extension RepasError: AbortError {
 
         switch self {
 
-        case .invalidID, .noAliment, .duplicateAliment: .badRequest
+        case .invalidID, .noAliment, .duplicateAliment, .invalidQuantity: .badRequest
         case .noRepas, .noLigne: .notFound
 
         }
@@ -32,6 +33,7 @@ extension RepasError: AbortError {
         case .noAliment: "Un des aliments n'existe pas ou n'est pas accessible."
         case .duplicateAliment: "Un aliment ne peut apparaître qu'une fois dans un repas."
         case .noLigne: "Cet aliment n'est pas dans ce repas."
+        case .invalidQuantity: "La quantité de chaque aliment doit être d'au moins 0,1 g."
 
         }
 
